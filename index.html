@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5ebe4">
+  <title>Мои тренировки</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{
+      --bg:#f6eee8; --paper:#fffaf6; --ink:#302824; --muted:#9a8980;
+      --line:#eaded5; --rose:#d9b8aa; --rose2:#ead2c8; --dark:#352c28;
+      --green:#71816d; --shadow:0 8px 26px rgba(83,58,43,.07);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:520px;min-height:100vh;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 17px calc(92px + env(safe-area-inset-bottom))}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .mark{width:39px;height:39px;border:1px solid #c9a99a;border-radius:50%;display:grid;place-items:center;color:#a78373;font-size:20px}
+    .brand b{font-family:Georgia,serif;font-size:20px;font-weight:500;letter-spacing:.2px}
+    .brand small{display:block;color:var(--muted);font-family:Georgia,serif;font-size:11px;margin-top:2px}
+    .date{font-size:11px;color:var(--muted);background:#efe2da;border-radius:20px;padding:8px 11px}
+    .eyebrow{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#a58e82;margin:0 0 8px}
+    h1{font-family:Georgia,serif;font-size:29px;font-weight:500;line-height:1.12;margin:0 0 8px}
+    .sub{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+    .hero{background:linear-gradient(135deg,#ead5ca,#f4e7df);border-radius:23px;padding:20px;margin:17px 0 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .hero:after{content:"✳";position:absolute;right:17px;top:8px;font-size:70px;color:rgba(255,255,255,.38)}
+    .hero h2{font-family:Georgia,serif;font-size:23px;font-weight:500;margin:0 0 7px;max-width:230px}
+    .hero p{font-size:12px;color:#806e64;margin:0 0 17px}
+    .primary{border:0;background:var(--dark);color:white;border-radius:30px;padding:13px 18px;font-size:12px;letter-spacing:.2px;width:100%;box-shadow:0 4px 10px #352c2820}
+    .primary.small{width:auto;padding:10px 16px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 1px 12px}
+    .section-head h3{font-family:Georgia,serif;font-size:20px;font-weight:500;margin:0}
+    .text-btn{border:0;background:none;color:#9b786a;font-size:12px;padding:7px}
+    .card{background:var(--paper);border:1px solid #f0e5de;border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:var(--shadow)}
+    .exercise-top{display:flex;align-items:center;gap:11px}
+    .exercise-icon{width:42px;height:42px;flex:none;border-radius:14px;background:#f0e1d9;display:grid;place-items:center;font-size:20px}
+    .exercise-title{font-size:14px;font-weight:650}
+    .exercise-note{font-size:11px;color:var(--muted);margin-top:4px}
+    .sets{margin-top:14px;display:grid;gap:8px}
+    .set-row{display:grid;grid-template-columns:30px 1fr 1fr 28px;gap:7px;align-items:center}
+    .set-num{font-size:11px;color:var(--muted);text-align:center}
+    .field{min-width:0;background:#f8f0eb;border:1px solid #eee2da;border-radius:10px;padding:10px 8px;color:var(--ink);width:100%;font-size:13px;outline:none}
+    .field:focus{border-color:#c9a99a}
+    .field::placeholder{color:#b6a69d}
+    .unit{font-size:10px;color:var(--muted);margin-left:4px}
+    .remove{border:0;background:none;color:#b9a79c;font-size:17px}
+    .add-set{border:1px dashed #d9c6bb;border-radius:10px;background:transparent;color:#9b786a;font-size:11px;padding:9px;margin-top:10px;width:100%}
+    .add-exercise{width:100%;border:1px dashed #cfb8aa;background:rgba(255,250,246,.55);border-radius:15px;padding:14px;color:#96786b;font-size:12px;margin:2px 0 12px}
+    .bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(255,250,246,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+    .nav{max-width:490px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .nav button{border:0;background:transparent;color:#a49389;font-size:10px;padding:7px 2px;border-radius:12px}
+    .nav button span{display:block;font-size:19px;margin-bottom:4px}
+    .nav button.active{background:#f2e5dd;color:#493b34}
+    .view{display:none}.view.active{display:block}
+    .empty{text-align:center;padding:27px 15px;color:var(--muted);font-size:12px;line-height:1.6}
+    .history-item{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .history-item b{font-size:13px;font-weight:600}
+    .history-item small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+    .pill{background:#f0e2d9;color:#96786b;padding:7px 10px;border-radius:20px;font-size:10px;white-space:nowrap}
+    .profile-head{text-align:center;padding:20px 10px}
+    .avatar{width:76px;height:76px;border-radius:50%;background:#ead8ce;display:grid;place-items:center;margin:0 auto 12px;font-size:31px;color:#987b6d}
+    .profile-head h2{font-family:Georgia,serif;font-weight:500;margin:0 0 5px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{background:#f8f0eb;border-radius:14px;padding:14px}
+    .stat strong{font-family:Georgia,serif;font-size:25px;font-weight:500;display:block}
+    .stat small{color:var(--muted);font-size:10px}
+    .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#352c28;color:white;padding:11px 16px;border-radius:22px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:9;white-space:nowrap}
+    .toast.show{opacity:1}
+    .modal-back{position:fixed;inset:0;background:#30282466;display:none;align-items:flex-end;z-index:10}
+    .modal-back.show{display:flex}
+    .modal{background:var(--paper);width:100%;max-width:520px;margin:auto;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+    .modal h3{font-family:Georgia,serif;font-weight:500;font-size:22px;margin:0 0 15px}
+    .modal input{margin-bottom:10px}
+    .modal-actions{display:flex;gap:9px;margin-top:8px}
+    .secondary{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:30px;padding:12px;flex:1;font-size:12px}
+    .hint{font-size:10px;color:var(--muted);line-height:1.5;margin:13px 2px}
+    @media(min-width:600px){body{padding:20px 0}.app{background:var(--bg)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="mark">✿</div><div><b>Мои тренировки</b><small>твой дневник тренировок</small></div></div>
+    <div class="date" id="todayDate"></div>
+  </header>
+
+  <main>
+    <section class="view active" id="workoutView">
+      <p class="eyebrow">твой маленький прогресс</p>
+      <h1>Сегодня —<br>день стать сильнее</h1>
+      <p class="sub">Записывай подходы быстро, а мы сохраним твои результаты.</p>
+      <div class="hero">
+        <h2>Твоя тренировка начинается здесь</h2>
+        <p>Без лишних заметок и таблиц ♡</p>
+        <button class="primary" id="saveWorkout">Сохранить тренировку →</button>
+      </div>
+      <div class="section-head"><h3>Упражнения</h3><button class="text-btn" id="clearWorkout">Очистить</button></div>
+      <div id="exerciseList"></div>
+      <button class="add-exercise" id="openAdd">＋ Добавить упражнение</button>
+      <p class="hint">Впиши вес и количество повторений. Если упражнение без веса — оставь поле веса пустым.</p>
+    </section>
+
+    <section class="view" id="historyView">
+      <p class="eyebrow">всё, что ты уже сделала</p><h1>История<br>тренировок</h1>
+      <p class="sub">Твои занятия и результаты в одном месте.</p>
+      <div class="section-head"><h3>Последние занятия</h3></div>
+      <div id="historyList"></div>
+    </section>
+
+    <section class="view" id="profileView">
+      <div class="profile-head">
+        <div class="avatar">✿</div><h2>Мой прогресс</h2><p class="sub">Маленькие шаги тоже считаются ♡</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="workoutCount">0</strong><small>сохранено тренировок</small></div>
+        <div class="stat"><strong id="exerciseCount">0</strong><small>упражнений записано</small></div>
+      </div>
+      <div class="section-head"><h3>О приложении</h3></div>
+      <div class="card"><p class="sub">«Мои тренировки» — личный дневник тренировок. Данные сохраняются в Telegram Cloud Storage, если приложение открыто внутри Telegram.</p></div>
+      <p class="hint" id="storageStatus"></p>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom"><div class="nav">
+  <button class="active" data-view="workoutView"><span>⌂</span>Тренировка</button>
+  <button data-view="historyView"><span>▤</span>История</button>
+  <button data-view="profileView"><span>♡</span>Профиль</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal">
+    <h3>Новое упражнение</h3>
+    <input class="field" id="newExerciseName" placeholder="Например, приседания" maxlength="45">
+    <input class="field" id="newExerciseNote" placeholder="Заметка (необязательно)" maxlength="65">
+    <div class="modal-actions"><button class="secondary" id="cancelAdd">Отмена</button><button class="primary small" id="confirmAdd">Добавить</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#f6eee8'); tg.setBackgroundColor?.('#f6eee8'); }
+
+  const starter = [
+    {id:'squat', name:'Приседания', note:'Ноги и ягодицы', icon:'✧'},
+    {id:'hip', name:'Ягодичный мост', note:'Ноги и ягодицы', icon:'♡'},
+    {id:'row', name:'Тяга в наклоне', note:'Спина', icon:'⌁'}
+  ];
+  let exercises = starter.map(x => ({...x}));
+  let workouts = [];
+  let activeSets = {};
+  const $ = id => document.getElementById(id);
+  const today = new Date();
+  $('todayDate').textContent = today.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  const isTelegram = !!tg?.CloudStorage;
+  $('storageStatus').textContent = isTelegram
+    ? '✓ Синхронизация через облако Telegram включена.'
+    : 'Предпросмотр вне Telegram: данные сохраняются в браузере этого устройства. После подключения к Telegram будут использоваться облачные сохранения.';
+
+  function storageGet(key) {
+    return new Promise(resolve => {
+      if (isTelegram) tg.CloudStorage.getItem(key, (err, value) => resolve(err ? null : value));
+      else resolve(localStorage.getItem(key));
+    });
+  }
+  function storageSet(key, value) {
+    return new Promise((resolve,reject) => {
+      if (isTelegram) tg.CloudStorage.setItem(key, value, (err, ok) => err || !ok ? reject(err || Error('Не удалось сохранить')) : resolve());
+      else { localStorage.setItem(key,value); resolve(); }
+    });
+  }
+  function storageKeys() {
+    return new Promise(resolve => {
+      if (isTelegram) tg.CloudStorage.getKeys((err, keys) => resolve(err ? [] : keys));
+      else resolve(Object.keys(localStorage).filter(k => k.startsWith('workout_')));
+    });
+  }
+  function toast(msg) {
+    $('toast').textContent=msg; $('toast').classList.add('show');
+    setTimeout(()=>$('toast').classList.remove('show'),2100);
+  }
+  function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  async function loadData(){
+    const savedExercises = await storageGet('training_exercises_v1');
+    if(savedExercises){try{exercises=JSON.parse(savedExercises)}catch{}}
+    const keys = await storageKeys();
+    const workoutKeys = keys.filter(k=>k.startsWith('workout_')).sort().reverse();
+    workouts=[];
+    for(const key of workoutKeys.slice(0,100)){
+      const raw=await storageGet(key);
+      if(raw){try{workouts.push(JSON.parse(raw))}catch{}}
+    }
+    renderExercises(); renderHistory(); renderStats();
+  }
+  function renderExercises(){
+    $('exerciseList').innerHTML = exercises.map(ex=>{
+      const sets=activeSets[ex.id] || [{weight:'',reps:''}];
+      return `<article class="card" data-ex="${safeText(ex.id)}">
+        <div class="exercise-top"><div class="exercise-icon">${safeText(ex.icon||'✧')}</div><div style="min-width:0;flex:1"><div class="exercise-title">${safeText(ex.name)}</div><div class="exercise-note">${safeText(ex.note||'')}</div></div><button class="remove" data-remove-ex="${safeText(ex.id)}" aria-label="Удалить упражнение">×</button></div>
+        <div class="sets">${sets.map((s,i)=>`<div class="set-row">
+          <div class="set-num">${i+1}</div>
+          <input class="field weight" inputmode="decimal" placeholder="Вес, кг" value="${safeText(s.weight)}" data-index="${i}">
+          <input class="field reps" inputmode="numeric" placeholder="Повторения" value="${safeText(s.reps)}" data-index="${i}">
+          <button class="remove" data-remove-set="${i}" aria-label="Удалить подход">×</button>
+        </div>`).join('')}</div>
+        <button class="add-set" data-add-set="${safeText(ex.id)}">＋ Добавить подход</button>
+      </article>`;
+    }).join('');
+    $('exerciseList').querySelectorAll('[data-add-set]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.addSet; activeSets[id]??=[{weight:'',reps:''}]; activeSets[id].push({weight:'',reps:''}); renderExercises();
+    });
+    $('exerciseList').querySelectorAll('[data-remove-set]').forEach(b=>b.onclick=()=>{
+      const card=b.closest('[data-ex]'),id=card.dataset.ex,i=Number(b.dataset.removeSet);
+      readCard(card); activeSets[id].splice(i,1); if(!activeSets[id].length)activeSets[id].push({weight:'',reps:''}); renderExercises();
+    });
+    $('exerciseList').querySelectorAll('[data-remove-ex]').forEach(b=>b.onclick=async()=>{
+      exercises=exercises.filter(x=>x.id!==b.dataset.removeEx); delete activeSets[b.dataset.removeEx];
+      await storageSet('training_exercises_v1',JSON.stringify(exercises)); renderExercises();
+    });
+    $('exerciseList').querySelectorAll('.weight,.reps').forEach(inp=>inp.oninput=()=>{
+      const card=inp.closest('[data-ex]'); readCard(card);
+    });
+  }
+  function readCard(card){
+    const id=card.dataset.ex; activeSets[id]=[...card.querySelectorAll('.set-row')].map(row=>({
+      weight:row.querySelector('.weight').value.trim(), reps:row.querySelector('.reps').value.trim()
+    }));
+  }
+  $('openAdd').onclick=()=>{$('modalBack').classList.add('show');$('newExerciseName').focus()};
+  $('cancelAdd').onclick=()=> $('modalBack').classList.remove('show');
+  $('confirmAdd').onclick=async()=>{
+    const name=$('newExerciseName').value.trim(); if(!name){toast('Напиши название упражнения');return}
+    const id='ex_'+Date.now(); exercises.push({id,name,note:$('newExerciseNote').value.trim(),icon:'✧'});
+    await storageSet('training_exercises_v1',JSON.stringify(exercises));
+    $('newExerciseName').value='';$('newExerciseNote').value='';$('modalBack').classList.remove('show');renderExercises();toast('Упражнение добавлено ♡');
+  };
+  $('clearWorkout').onclick=()=>{activeSets={};renderExercises();toast('Поля очищены')};
+  $('saveWorkout').onclick=async()=>{
+    $('exerciseList').querySelectorAll('[data-ex]').forEach(readCard);
+    const entries=exercises.map(ex=>({...ex,sets:(activeSets[ex.id]||[]).filter(s=>s.weight||s.reps)})).filter(ex=>ex.sets.length);
+    if(!entries.length){toast('Сначала добавь вес или повторения');return}
+    const workout={date:new Date().toISOString(),exercises:entries};
+    const key='workout_'+Date.now();
+    try{
+      await storageSet(key,JSON.stringify(workout));workouts.unshift(workout);activeSets={};renderExercises();renderHistory();renderStats();toast('Тренировка сохранена ♡');
+    }catch(e){toast('Не получилось сохранить. Попробуй ещё раз.')}
+  };
+  function renderHistory(){
+    $('historyList').innerHTML=workouts.length?workouts.map(w=>{
+      const d=new Date(w.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+      const n=w.exercises.reduce((a,e)=>a+e.sets.length,0);
+      return `<div class="card history-item"><div><b>${d}</b><small>${w.exercises.length} упражн. · ${n} подходов</small><small>${w.exercises.map(e=>safeText(e.name)).join(' · ')}</small></div><span class="pill">Сохранено</span></div>`;
+    }).join(''):'<div class="card empty">Пока здесь пусто.<br>Сохрани первую тренировку — и она появится здесь ♡</div>';
+  }
+  function renderStats(){
+    $('workoutCount').textContent=workouts.length;
+    $('exerciseCount').textContent=workouts.reduce((n,w)=>n+w.exercises.length,0);
+  }
+  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
+    document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));
+  });
+  loadData();
+})();
+</script>
+</body>
+</html>
